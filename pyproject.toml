@@ -1,0 +1,60 @@
+[project]
+name = "chsu_schedule"
+description = "Cherepovets State University schedule web API wrapper"
+authors = [{ name = "vovhic17", email = "me@vv7.dev" }]
+license = "MIT"
+requires-python = ">=3.13"
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Libraries",
+]
+keywords = [
+    "chsu",
+    "schedule",
+    "chsu schedule",
+    "Cherepovets State University schedule",
+]
+readme = "README.md"
+dependencies = ["aiohttp", "certifi", "pydantic"]
+dynamic = ["version"]
+
+[tool.hatch.version]
+path = "chsu_schedule/__meta__.py"
+
+[project.urls]
+Repository = "https://github.com/vovchic17/chsu_schedule"
+Documentation = "https://chsu_schedule.rtfd.io/"
+
+[tool.ruff]
+line-length = 79
+indent-width = 4
+target-version = "py313"
+
+[tool.ruff.lint]
+ignore = [
+    "D100",
+    "D104",
+    "D107",
+    "D203",
+    "D212",
+    "CPY001",
+]
+select = ["ALL"]
+fixable = ["ALL"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-line-length = "dynamic"
+
+[tool.ruff.lint.per-file-ignores]
+"test.py" = ["ALL"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
