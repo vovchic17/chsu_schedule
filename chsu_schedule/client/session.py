@@ -1,14 +1,66 @@
-import asyncio
-import time
-from types import TracebackType
-from typing import Any, Self
+from __future__ import annotations
 
-from aiohttp import ClientSession, ClientTimeout
+import asyncio
+import json
+import math
+import time
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
+from http import HTTPStatus
+from typing import TYPE_CHECKING, Self
+
+from aiohttp import (
+    ClientConnectionError,
+    ClientError,
+    ClientPayloadError,
+    ClientSession,
+    ClientSSLError,
+    ClientTimeout,
+)
 
 from chsu_schedule.__meta__ import __version__
-from chsu_schedule.exceptions import ChsuAntiBotError
+from chsu_schedule.exceptions import (
+    ChsuAntiBotError,
+    ChsuAPIError,
+    ChsuHTTPError,
+    ChsuRequestError,
+    ChsuResponseError,
+)
+
+if TYPE_CHECKING:
+    from types import TracebackType
+
+    from aiohttp import ClientResponse
 
 USER_AGENT = f"chsu_schedule/{__version__}"
+
+_RETRYABLE_STATUSES = {
+    HTTPStatus.REQUEST_TIMEOUT,
+    HTTPStatus.TOO_MANY_REQUESTS,
+    HTTPStatus.INTERNAL_SERVER_ERROR,
+    HTTPStatus.BAD_GATEWAY,
+    HTTPStatus.SERVICE_UNAVAILABLE,
+    HTTPStatus.GATEWAY_TIMEOUT,
+}
+
+
+class _RetryChallengeError(ChsuAntiBotError):
+    """The current response was a CHSU anti-bot challenge."""
+
+
+def _retry_after(value: str | None) -> float | None:
+    if not value:
+        return None
+    value = value.strip()
+    if value.isascii() and value.isdigit():
+        return float(value)
+    try:
+        until = parsedate_to_datetime(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    if until.tzinfo is None:
+        until = until.replace(tzinfo=UTC)
+    return max(0.0, (until - datetime.now(UTC)).total_seconds())
 
 
 class Session:
@@ -21,11 +73,22 @@ class Session:
         retry_count: int = 5,
         timeout: float = 30.0,
     ) -> None:
+        if retry_count < 1:
+            msg = "retry_count must be at least one"
+            raise ValueError(msg)
+        if retry_delay < 0 or not math.isfinite(retry_delay):
+            msg = "retry_delay must be finite and non-negative"
+            raise ValueError(msg)
+        if timeout <= 0 or not math.isfinite(timeout):
+            msg = "timeout must be finite and positive"
+            raise ValueError(msg)
         self._user_agent = user_agent
         self._retry_delay = retry_delay
         self._retry_count = retry_count
         self._timeout = timeout
         self._session: ClientSession | None = None
+        self._contexts = 0
+        self._started_manually = False
 
     @staticmethod
     def _get_jhash(b: int) -> int:
@@ -38,7 +101,8 @@ class Session:
 
     async def __aenter__(self) -> Self:
         """Enter the context manager."""
-        await self.start()
+        self._ensure_started()
+        self._contexts += 1
         return self
 
     async def __aexit__(
@@ -48,14 +112,21 @@ class Session:
         tb: TracebackType | None,
     ) -> None:
         """Exit the context manager."""
-        await self.close()
+        self._contexts -= 1
+        if self._contexts == 0 and not self._started_manually:
+            await self.close()
 
     async def start(self) -> None:
-        """Start the session."""
-        self._session = ClientSession(
-            headers={"User-Agent": self._user_agent},
-            timeout=ClientTimeout(total=self._timeout),
-        )
+        """Keep the session open until close() is called."""
+        self._ensure_started()
+        self._started_manually = True
+
+    def _ensure_started(self) -> None:
+        if self._session is None or self._session.closed:
+            self._session = ClientSession(
+                headers={"User-Agent": self._user_agent},
+                timeout=ClientTimeout(total=self._timeout),
+            )
 
     @property
     def session(self) -> ClientSession:
@@ -65,38 +136,106 @@ class Session:
             raise RuntimeError(msg)
         return self._session
 
-    def _get_cookie(self, name: str) -> str | None:
-        for cookie in self.session.cookie_jar:
-            if cookie.key == name:
-                return cookie.value
-        return None
+    async def request(
+        self,
+        url: str,
+        *,
+        retry_not_found: bool = False,
+    ) -> object:
+        """Fetch JSON and retry transient failures within the attempt limit."""
+        session = self.session
+        attempt = 1
+        while True:
+            delay = self._retry_delay
+            try:
+                return await self._request_once(session, url)
+            except ChsuHTTPError as exc:
+                retryable = exc.status in _RETRYABLE_STATUSES or (
+                    retry_not_found and exc.status == HTTPStatus.NOT_FOUND
+                )
+                retry_after = exc.retry_after or 0.0
+                if (
+                    not retryable
+                    or attempt >= self._retry_count
+                    or retry_after > self._timeout
+                ):
+                    raise
+                delay = max(delay, retry_after)
+            except _RetryChallengeError as exc:
+                if attempt >= self._retry_count:
+                    msg = "CHSU's anti-bot check still blocks the request"
+                    raise ChsuAntiBotError(msg) from exc
+            except ClientSSLError as exc:
+                msg = f"TLS connection to {url} failed"
+                raise ChsuRequestError(msg) from exc
+            except (
+                ClientConnectionError,
+                ClientPayloadError,
+                TimeoutError,
+            ) as exc:
+                if attempt >= self._retry_count:
+                    msg = f"Request to {url} failed after {attempt} attempt(s)"
+                    raise ChsuRequestError(msg) from exc
+            except ClientError as exc:
+                msg = f"Request to {url} failed"
+                raise ChsuRequestError(msg) from exc
+            attempt += 1
+            await asyncio.sleep(delay)
 
-    async def request(self, url: str) -> dict[str, Any]:
-        """Make http request."""
-        for _ in range(self._retry_count):
-            async with self.session.get(f"{url}?{time.time()}") as resp:
-                content_type = resp.headers.get("content-type", "")
-                if "application/json" in content_type:
-                    resp_json = await resp.json(content_type=None)
-                    if isinstance(resp_json, dict) and "error" in resp_json:
-                        await asyncio.sleep(self._retry_delay)
-                        continue
-                    return resp_json
-            js_p = self._get_cookie("__js_p_")
-            if js_p is None:
-                msg = "__js_p_ cookie not found"
-                raise ChsuAntiBotError(msg)
-            parts = js_p.split(",")
-            code = int(parts[0])
-            jhash = str(self._get_jhash(code))
-            self.session.cookie_jar.update_cookies(
-                {"__jhash_": jhash, "__jua_": self._user_agent},
+    async def _request_once(self, session: ClientSession, url: str) -> object:
+        async with session.get(f"{url}?{time.time()}") as resp:
+            content_type = resp.content_type
+            is_json = (
+                content_type == "application/json"
+                or content_type.endswith("+json")
             )
-            await asyncio.sleep(self._retry_delay)
-        msg = "Failed to bypass anti-bot protection"
-        raise ChsuAntiBotError(msg)
+            if not is_json:
+                self._handle_challenge(session, resp)
+
+            if not HTTPStatus.OK <= resp.status < HTTPStatus.MULTIPLE_CHOICES:
+                raise ChsuHTTPError(
+                    resp.status,
+                    url,
+                    retry_after=_retry_after(resp.headers.get("Retry-After")),
+                )
+            if not is_json:
+                msg = f"Expected JSON from {url}, received {content_type}"
+                raise ChsuResponseError(msg)
+            try:
+                payload = json.loads(await resp.read())
+            except (ValueError, RecursionError) as exc:
+                msg = f"Invalid JSON from {url}"
+                raise ChsuResponseError(msg) from exc
+            if isinstance(payload, dict) and "error" in payload:
+                raise ChsuAPIError(payload["error"])
+            return payload
+
+    def _handle_challenge(
+        self,
+        session: ClientSession,
+        response: ClientResponse,
+    ) -> None:
+        challenge = response.cookies.get("__js_p_")
+        if challenge is None:
+            return
+        try:
+            code = int(challenge.value.partition(",")[0])
+        except ValueError as exc:
+            msg = "CHSU returned an invalid anti-bot challenge"
+            raise ChsuAntiBotError(msg) from exc
+        session.cookie_jar.update_cookies(
+            {
+                "__jhash_": str(self._get_jhash(code)),
+                "__jua_": self._user_agent,
+            },
+            response_url=response.url,
+        )
+        msg = "CHSU requested an anti-bot check"
+        raise _RetryChallengeError(msg)
 
     async def close(self) -> None:
-        """Close the session."""
-        if self._session is not None and not self._session.closed:
-            await self._session.close()
+        """Close the current session and release its connections."""
+        self._started_manually = False
+        session, self._session = self._session, None
+        if session is not None:
+            await session.close()

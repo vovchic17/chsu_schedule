@@ -1,6 +1,6 @@
 from .auditorium import Auditorium, Building, BuildingList
 from .group import Group, GroupList
-from .schedule import Day, Lesson, Week, WeekList
+from .schedule import Day, Lesson, Schedule, Week, WeekList
 from .teacher import Teacher, TeacherList
 
 __all__ = (
@@ -11,6 +11,7 @@ __all__ = (
     "Group",
     "GroupList",
     "Lesson",
+    "Schedule",
     "Teacher",
     "TeacherList",
     "Week",
