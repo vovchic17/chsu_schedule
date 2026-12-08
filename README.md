@@ -7,23 +7,18 @@ with Pydantic models. Requires Python 3.13 or newer.
 
 ```python
 import asyncio
-
+from datetime import datetime
 from chsu_schedule import CHSUSchedule
 
 
 async def main() -> None:
     async with CHSUSchedule() as client:
-        groups = await client.get_groups()
-        if not groups:
-            return
-
-        schedule = await client.get_group_schedule_for_week(groups[0].id)
-
-    for week in schedule:
-        for day in week.days:
-            print(day.date)
-            for lesson in day.lessons:
-                print(f"  {lesson.time} {lesson.subject}")
+        schedule = await client.get_group_schedule_by_title(
+            "1ПИб-02-1оп-26",
+            datetime.now(),
+            datetime.now(),
+        )
+        print(schedule)
 
 
 if __name__ == "__main__":

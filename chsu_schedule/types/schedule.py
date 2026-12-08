@@ -5,8 +5,34 @@ from pydantic import BaseModel, TypeAdapter, field_validator, model_validator
 
 from chsu_schedule._dates import parse_date
 
+from ._lesson_auditorium import is_online_label, parse_auditorium
+
 _TIME_SEPARATOR = re.compile(r"\s*[-\u2013\u2014\u2212]\s*")
 _CLOCK_TIME = re.compile(r"(\d{1,2})[:.](\d{2})(?::(\d{2}))?")
+_REEXAMINATION_NAME = "Переэкзаменовка"
+_REEXAMINATION_PREFIX = re.compile(
+    r"^\s*п/э(?:кз\.|(?:кз)?\b)",
+    re.IGNORECASE,
+)
+
+LESSON_TYPE_NAMES: dict[str, str] = {
+    "л": "Лекция",
+    "п": "Практическое занятие",
+    "лб": "Лабораторное занятие",
+    "икр": "Иная контактная работа",
+    "индкр": "Индивидуальная контактная работа",
+    "з": "Зачет",
+    "зд": "Зачет дифференцированный",
+    "э": "Экзамен",
+    "кэ": "Комиссионный экзамен",
+    "к": "Контроль",
+    "кр": "Курсовая работа",
+    "кр(ауд)": "Курсовая работа (ауд)",
+    "пзп": "Подготовка и защита проекта",
+    "п/э": _REEXAMINATION_NAME,
+    "п/экз": _REEXAMINATION_NAME,
+    "п/экз.": _REEXAMINATION_NAME,
+}
 
 WEEKDAY_NAMES: dict[int, str] = {
     1: "Понедельник",
@@ -52,6 +78,33 @@ class Lesson[T: str | None](BaseModel):
     @classmethod
     def _empty_location(cls, value: object) -> object:
         return value or None
+
+    @property
+    def lesson_type_name(self) -> str:
+        """Return the full lesson type name or the original unknown code."""
+        if _REEXAMINATION_PREFIX.match(self.subject):
+            return _REEXAMINATION_NAME
+        return LESSON_TYPE_NAMES.get(
+            self.lesson_type.strip().casefold(),
+            self.lesson_type,
+        )
+
+    @property
+    def auditorium_name(self) -> str | None:
+        """Return the auditorium label as plain text."""
+        label, _ = parse_auditorium(self.auditorium)
+        return label
+
+    @property
+    def is_online(self) -> bool:
+        """Return whether the lesson is marked as online."""
+        return is_online_label(self.auditorium_name)
+
+    @property
+    def online_url(self) -> str | None:
+        """Return the HTTP(S) link for an online lesson when provided."""
+        _, url = parse_auditorium(self.auditorium)
+        return url
 
     @property
     def start_time(self) -> dt.time:

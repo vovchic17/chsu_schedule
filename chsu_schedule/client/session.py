@@ -149,18 +149,14 @@ class Session:
             delay = self._retry_delay
             try:
                 return await self._request_once(session, url)
-            except ChsuHTTPError as exc:
-                retryable = exc.status in _RETRYABLE_STATUSES or (
-                    retry_not_found and exc.status == HTTPStatus.NOT_FOUND
+            except (ChsuHTTPError, ChsuAPIError) as exc:
+                response_delay = self._response_retry_delay(
+                    exc,
+                    retry_not_found=retry_not_found,
                 )
-                retry_after = exc.retry_after or 0.0
-                if (
-                    not retryable
-                    or attempt >= self._retry_count
-                    or retry_after > self._timeout
-                ):
+                if response_delay is None or attempt >= self._retry_count:
                     raise
-                delay = max(delay, retry_after)
+                delay = response_delay
             except _RetryChallengeError as exc:
                 if attempt >= self._retry_count:
                     msg = "CHSU's anti-bot check still blocks the request"
@@ -181,6 +177,23 @@ class Session:
                 raise ChsuRequestError(msg) from exc
             attempt += 1
             await asyncio.sleep(delay)
+
+    def _response_retry_delay(
+        self,
+        error: ChsuHTTPError | ChsuAPIError,
+        *,
+        retry_not_found: bool,
+    ) -> float | None:
+        if isinstance(error, ChsuAPIError):
+            return self._retry_delay if error.error == "retry" else None
+
+        retryable = error.status in _RETRYABLE_STATUSES or (
+            retry_not_found and error.status == HTTPStatus.NOT_FOUND
+        )
+        retry_after = error.retry_after or 0.0
+        if not retryable or retry_after > self._timeout:
+            return None
+        return max(self._retry_delay, retry_after)
 
     async def _request_once(self, session: ClientSession, url: str) -> object:
         async with session.get(f"{url}?{time.time()}") as resp:
