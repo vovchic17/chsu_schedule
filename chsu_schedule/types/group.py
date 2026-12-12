@@ -1,8 +1,17 @@
 from pydantic import BaseModel, TypeAdapter, model_validator
 
+from ._records import unpack_record
+
 
 class Group(BaseModel):
-    """Student group model."""
+    """
+    A student group from the university directory.
+
+    Attributes:
+        id: ID used in schedule requests.
+        title: Group title as displayed by the university.
+
+    """
 
     id: int
     title: str
@@ -10,12 +19,8 @@ class Group(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def _from_pair(cls, data: object) -> object:
-        if not isinstance(data, (list, tuple)):
-            return data
-        if len(data) != 2:  # noqa: PLR2004
-            msg = f"Expected a [id, title] pair, got: {data!r}"
-            raise ValueError(msg)
-        return {"id": data[0], "title": data[1]}
+        """Convert the API's ID and title pair into named fields."""
+        return unpack_record(data, ("id", "title"))
 
 
 GroupList = TypeAdapter(list[Group])

@@ -1,7 +1,12 @@
 *.py[oc]
-__pycache__
-.mypy_cache
-.ruff_cache
-*.lock
+__pycache__/
+.mypy_cache/
+.ruff_cache/
 .env
-.venv
+.venv/
+/uv.lock
+/.cache/
+/.vscode/settings.json
+/dist/
+/.docs-build/
+/site/

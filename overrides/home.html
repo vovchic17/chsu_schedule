@@ -1,0 +1,11 @@
+{% extends "main.html" %}
+
+{% block hero %}
+  {% include "partials/chsu-hero.html" %}
+{% endblock %}
+
+{% block content %}
+  <div class="chsu-home">
+    {{ page.content | safe }}
+  </div>
+{% endblock %}

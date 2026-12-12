@@ -1,26 +1,55 @@
 # CHSU schedule client
 
-An async Python client for the [CHSU schedule](https://www.chsu.ru/raspisanie/)
+A sync and async Python client for the [CHSU schedule](https://www.chsu.ru/raspisanie/)
 with Pydantic models. Requires Python 3.13 or newer.
+
+## Installation
+
+Add `chsu_schedule` from PyPI as a project dependency with uv.
+
+```bash
+uv add chsu_schedule
+```
+
+Or install it with pip.
+
+```bash
+pip install chsu_schedule
+```
 
 ## Quick start
 
 ```python
 import asyncio
-from datetime import datetime
+
 from chsu_schedule import CHSUSchedule
 
 
 async def main() -> None:
     async with CHSUSchedule() as client:
-        schedule = await client.get_group_schedule_by_title(
-            "1ПИб-02-1оп-26",
-            datetime.now(),
-            datetime.now(),
-        )
-        print(schedule)
+        groups = await client.get_groups()
+        if groups:
+            print(await client.get_group_schedule_for_week(groups[0].id))
 
 
-if __name__ == "__main__":
-    asyncio.run(main())
+asyncio.run(main())
 ```
+
+In a synchronous script, use the same methods without `await`.
+
+```python
+from chsu_schedule import CHSUSchedule
+
+with CHSUSchedule() as client:
+    print(client.get_groups())
+```
+
+Use `mode="async"` to get a coroutine even outside a running event loop, or
+`mode="sync"` to require synchronous calls.
+
+The guides cover schedule queries, caching, and the API reference.
+[English docs](https://github.com/vovchic17/chsu_schedule/tree/main/docs) ·
+[Русская документация](https://github.com/vovchic17/chsu_schedule/tree/main/docs/ru)
+
+The project is distributed under the
+[MIT license](https://github.com/vovchic17/chsu_schedule/blob/main/LICENSE.txt).

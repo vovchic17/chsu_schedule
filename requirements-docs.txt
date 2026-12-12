@@ -1,0 +1,3 @@
+zensical==0.1.6
+mkdocstrings-python==2.0.11
+griffelib==2.4.1

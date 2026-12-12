@@ -1,0 +1,9 @@
+<div class="md-copyright">
+  {% if config.copyright %}
+    <div class="md-copyright__highlight">{{ config.copyright }}</div>
+  {% endif %}
+  {% if config.extra.generator != false %}
+    {{ "Создано на" if config.theme.language == "ru" else "Made with" }}
+    <a href="https://zensical.org/" target="_blank" rel="noopener">Zensical</a>
+  {% endif %}
+</div>

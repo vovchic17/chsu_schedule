@@ -13,11 +13,19 @@ class ChsuScheduleError(Exception):
 
 
 class ChsuRequestError(ChsuScheduleError):
-    """Raised when a request fails at the transport level."""
+    """Raised for HTTP or transport failures, including timeouts."""
 
 
 class ChsuHTTPError(ChsuRequestError):
-    """Raised when CHSU returns an unsuccessful HTTP status."""
+    """
+    Raised when CHSU returns an unsuccessful HTTP status.
+
+    Attributes:
+        status: HTTP status code from CHSU.
+        url: Requested endpoint.
+        retry_after: Delay requested by the server, in seconds, if available.
+
+    """
 
     def __init__(
         self,
@@ -26,6 +34,7 @@ class ChsuHTTPError(ChsuRequestError):
         *,
         retry_after: float | None = None,
     ) -> None:
+        """Record the HTTP status, request URL, and optional retry delay."""
         self.status = status
         self.url = url
         self.retry_after = retry_after
@@ -33,9 +42,16 @@ class ChsuHTTPError(ChsuRequestError):
 
 
 class ChsuAPIError(ChsuScheduleError):
-    """Raised when a JSON response contains an API error."""
+    """
+    Raised when a JSON response contains an API error.
+
+    Attributes:
+        error: Original value of the response's ``error`` field.
+
+    """
 
     def __init__(self, error: object) -> None:
+        """Record the API's error value for consumers of the exception."""
         self.error = error
         super().__init__(f"CHSU returned an API error: {error!r}")
 
@@ -53,7 +69,13 @@ class EntityNotFoundError(ChsuScheduleError):
 
 
 class AmbiguousEntityError(EntityNotFoundError):
-    """Raised when an exact lookup finds multiple candidates."""
+    """
+    Raised when an exact lookup finds multiple candidates.
+
+    Attributes:
+        matches: Candidates matching the requested name or title.
+
+    """
 
     def __init__(
         self,
@@ -61,6 +83,7 @@ class AmbiguousEntityError(EntityNotFoundError):
         value: str,
         matches: Sequence[Group | Teacher | Auditorium],
     ) -> None:
+        """Record the candidates and identify the lookup in the message."""
         self.matches = tuple(matches)
         super().__init__(
             f"{kind} {value!r} is ambiguous: found {len(matches)} matches",

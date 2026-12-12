@@ -1,0 +1,70 @@
+[project]
+site_name = "chsu_schedule"
+site_description = "Documentation for the Cherepovets State University timetable client for Python"
+repo_url = "https://github.com/vovchic17/chsu_schedule"
+repo_name = "vovchic17/chsu_schedule"
+docs_dir = "docs"
+site_dir = ".docs-build/en"
+exclude_docs = "/ru/"
+extra_css = ["stylesheets/chsu.css"]
+nav = [
+    { "Home" = "index.md" },
+    { "Guide" = [
+        { "Quick start" = "quickstart.md" },
+        { "Timetables and directories" = "schedule.md" },
+    ] },
+    { "API reference" = [
+        { "Client" = "reference/client.md" },
+        { "Models" = "reference/models.md" },
+        { "Exceptions" = "reference/exceptions.md" },
+    ] },
+    { "Build and release" = "publishing.md" },
+]
+
+[project.extra]
+alternate = true
+
+[project.theme]
+language = "en"
+custom_dir = "overrides"
+font = false
+logo = "assets/chsu-logo.png"
+features = ["content.code.copy", "navigation.sections", "navigation.top"]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Use the system theme"
+
+[project.markdown_extensions]
+attr_list = {}
+md_in_html = {}
+
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["."]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+docstring_style = "google"
+members_order = "source"
+merge_init_into_class = true
+separate_signature = true
+show_root_heading = true
+show_root_full_path = false
+show_signature_annotations = true
+show_source = false

@@ -1,0 +1,21 @@
+{% set hero = page.meta.hero %}
+<section class="chsu-hero" aria-labelledby="chsu-hero-title">
+  <div class="md-grid chsu-hero__inner">
+    <div class="chsu-hero__copy">
+      <h1 id="chsu-hero-title">{{ config.site_name }}</h1>
+      <p>{{ hero.description }}</p>
+      <div class="chsu-hero__actions">
+        <a class="chsu-button chsu-button--primary" href="{{ 'quickstart/' | url }}">{{ hero.quickstart }}</a>
+        <a class="chsu-button chsu-button--secondary" href="{{ 'reference/client/' | url }}">{{ hero.reference }}</a>
+      </div>
+    </div>
+    <figure class="chsu-example" aria-labelledby="chsu-example-title">
+      <figcaption class="chsu-example__title" id="chsu-example-title">{{ hero.example }}</figcaption>
+      <pre><code><span>from</span> chsu_schedule <span>import</span> CHSUSchedule
+
+<span>with</span> CHSUSchedule() <span>as</span> client:
+    groups = client.get_groups()
+    print(groups)</code></pre>
+    </figure>
+  </div>
+</section>

@@ -1,0 +1,74 @@
+[project]
+site_name = "chsu_schedule"
+site_description = "Документация Python-клиента для расписания Череповецкого государственного университета"
+repo_url = "https://github.com/vovchic17/chsu_schedule"
+repo_name = "vovchic17/chsu_schedule"
+docs_dir = "docs/ru"
+site_dir = ".docs-build/ru"
+extra_css = ["../stylesheets/chsu.css"]
+nav = [
+    { "Главная" = "index.md" },
+    { "Руководство" = [
+        { "Быстрый старт" = "quickstart.md" },
+        { "Расписание и справочники" = "schedule.md" },
+    ] },
+    { "Справочник API" = [
+        { "Клиент" = "reference/client.md" },
+        { "Модели" = "reference/models.md" },
+        { "Исключения" = "reference/exceptions.md" },
+    ] },
+    { "Сборка и выпуск" = "publishing.md" },
+]
+
+[project.extra]
+alternate = true
+
+[project.theme]
+language = "ru"
+custom_dir = "overrides"
+font = false
+logo = "../assets/chsu-logo.png"
+features = ["content.code.copy", "navigation.sections", "navigation.top"]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Включить светлую тему"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Включить тёмную тему"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Использовать системную тему"
+
+[project.markdown_extensions]
+attr_list = {}
+md_in_html = {}
+
+[project.plugins.mkdocstrings]
+locale = "ru"
+custom_templates = "overrides/api"
+
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["."]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+docstring_style = "google"
+extensions = ["scripts/translate_docstrings.py:RussianDocstrings"]
+members_order = "source"
+merge_init_into_class = true
+separate_signature = true
+show_root_heading = true
+show_root_full_path = false
+show_signature_annotations = true
+show_source = false

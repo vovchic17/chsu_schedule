@@ -1,0 +1,8 @@
+{% import "languages/ru.html.jinja" as russian %}
+{% if config.show_labels and labels %}
+  <span class="doc doc-labels">
+    {% for label in labels | sort %}
+      <small class="doc doc-label doc-label-{{ label }}">{{ russian.t(label) }}</small>
+    {% endfor %}
+  </span>
+{% endif %}

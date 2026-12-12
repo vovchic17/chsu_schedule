@@ -1,0 +1,10 @@
+{# The two editions have the same routes. Relative links retain any host prefix. #}
+{% set russian = config.theme.language == "ru" %}
+{% set target_language = "en" if russian else "ru" %}
+{% set other_root = "../" if russian else "ru/" %}
+{% set current_route = page.url if page and page.url else "" %}
+<a class="md-header__button chsu-language-switch"
+   href="{{ (other_root ~ current_route) | url }}"
+   lang="{{ target_language }}" hreflang="{{ target_language }}">
+  {{ "English" if russian else "Русский" }}
+</a>

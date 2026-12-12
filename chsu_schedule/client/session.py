@@ -49,6 +49,7 @@ class _RetryChallengeError(ChsuAntiBotError):
 
 
 def _retry_after(value: str | None) -> float | None:
+    """Convert a Retry-After header to a nonnegative delay in seconds."""
     if not value:
         return None
     value = value.strip()
@@ -64,7 +65,13 @@ def _retry_after(value: str | None) -> float | None:
 
 
 class Session:
-    """HTTP session."""
+    """
+    Manage an aiohttp session for schedule API requests.
+
+    Use an async context to keep a connection pool for a group of requests,
+    or call ``start`` and ``close`` to manage it explicitly. Use an open
+    session from the event loop that opened it.
+    """
 
     def __init__(
         self,
@@ -73,8 +80,18 @@ class Session:
         retry_count: int = 5,
         timeout: float = 30.0,
     ) -> None:
-        if retry_count < 1:
-            msg = "retry_count must be at least one"
+        """
+        Set HTTP options and validate the request limits.
+
+        Args:
+            user_agent: Identification sent in the User-Agent header.
+            retry_delay: Base delay between attempts, in seconds.
+            retry_count: Positive limit on attempts, including the first one.
+            timeout: Total timeout per attempt, in seconds.
+
+        """
+        if not isinstance(retry_count, int) or retry_count < 1:
+            msg = "retry_count must be a positive integer"
             raise ValueError(msg)
         if retry_delay < 0 or not math.isfinite(retry_delay):
             msg = "retry_delay must be finite and non-negative"
@@ -87,11 +104,13 @@ class Session:
         self._retry_count = retry_count
         self._timeout = timeout
         self._session: ClientSession | None = None
+        self._loop: asyncio.AbstractEventLoop | None = None
         self._contexts = 0
         self._started_manually = False
 
     @staticmethod
     def _get_jhash(b: int) -> int:
+        """Compute the response value for a CHSU challenge."""
         x = 123456789
         k = 0
         for i in range(1677696):
@@ -100,7 +119,7 @@ class Session:
         return k % 1111
 
     async def __aenter__(self) -> Self:
-        """Enter the context manager."""
+        """Open or reuse the HTTP session for this async context."""
         self._ensure_started()
         self._contexts += 1
         return self
@@ -111,30 +130,55 @@ class Session:
         exc: BaseException | None,
         tb: TracebackType | None,
     ) -> None:
-        """Exit the context manager."""
+        """Close the session after the last context unless opened manually."""
+        self._check_loop()
         self._contexts -= 1
         if self._contexts == 0 and not self._started_manually:
             await self.close()
 
     async def start(self) -> None:
-        """Keep the session open until close() is called."""
+        """Keep the session open until an explicit call to ``close``."""
         self._ensure_started()
         self._started_manually = True
 
+    def _check_loop(self) -> None:
+        """Reject use from a loop other than the one that owns the session."""
+        if (
+            self._loop is not None
+            and asyncio.get_running_loop() is not self._loop
+        ):
+            msg = "Use the HTTP session from the event loop that opened it"
+            raise RuntimeError(msg)
+
     def _ensure_started(self) -> None:
-        if self._session is None or self._session.closed:
+        """Create the underlying connection pool if needed."""
+        self._check_loop()
+        if not self.is_open:
             self._session = ClientSession(
                 headers={"User-Agent": self._user_agent},
                 timeout=ClientTimeout(total=self._timeout),
             )
+            self._loop = asyncio.get_running_loop()
+
+    @property
+    def is_open(self) -> bool:
+        """Return whether the client has a live HTTP session."""
+        return self._session is not None and not self._session.closed
 
     @property
     def session(self) -> ClientSession:
-        """Get the session."""
-        if self._session is None:
+        """
+        Return the underlying aiohttp session.
+
+        Raises:
+            RuntimeError: The session is closed or has never been opened.
+
+        """
+        session = self._session
+        if session is None or session.closed:
             msg = "Session is not started"
             raise RuntimeError(msg)
-        return self._session
+        return session
 
     async def request(
         self,
@@ -142,7 +186,27 @@ class Session:
         *,
         retry_not_found: bool = False,
     ) -> object:
-        """Fetch JSON and retry transient failures within the attempt limit."""
+        """
+        Fetch JSON within the configured attempt limit.
+
+        Args:
+            url: Absolute endpoint URL.
+            retry_not_found: Treat a 404 response as temporary. The timetable
+                endpoint can return 404 on its first request.
+
+        Returns:
+            Decoded JSON payload.
+
+        Raises:
+            RuntimeError: The session is closed or belongs to another loop.
+            ChsuRequestError: An HTTP or transport error prevents completion.
+            ChsuAPIError: The API reports an error, including an exhausted
+                retry response.
+            ChsuResponseError: A successful response is not valid JSON.
+            ChsuAntiBotError: The university's challenge blocks the request.
+
+        """
+        self._check_loop()
         session = self.session
         attempt = 1
         while True:
@@ -184,6 +248,7 @@ class Session:
         *,
         retry_not_found: bool,
     ) -> float | None:
+        """Return a retry delay for a transient response, or None to stop."""
         if isinstance(error, ChsuAPIError):
             return self._retry_delay if error.error == "retry" else None
 
@@ -196,7 +261,8 @@ class Session:
         return max(self._retry_delay, retry_after)
 
     async def _request_once(self, session: ClientSession, url: str) -> object:
-        async with session.get(f"{url}?{time.time()}") as resp:
+        """Read and classify a single response without retrying it."""
+        async with session.get(url, params=str(time.time())) as resp:
             content_type = resp.content_type
             is_json = (
                 content_type == "application/json"
@@ -228,6 +294,7 @@ class Session:
         session: ClientSession,
         response: ClientResponse,
     ) -> None:
+        """Handle a CHSU challenge response if one is present."""
         challenge = response.cookies.get("__js_p_")
         if challenge is None:
             return
@@ -248,7 +315,10 @@ class Session:
 
     async def close(self) -> None:
         """Close the current session and release its connections."""
+        self._check_loop()
         self._started_manually = False
         session, self._session = self._session, None
+        if self._contexts == 0:
+            self._loop = None
         if session is not None:
             await session.close()

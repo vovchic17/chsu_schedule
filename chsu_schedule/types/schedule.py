@@ -6,6 +6,7 @@ from pydantic import BaseModel, TypeAdapter, field_validator, model_validator
 from chsu_schedule._dates import parse_date
 
 from ._lesson_auditorium import is_online_label, parse_auditorium
+from ._records import unpack_record
 
 _TIME_SEPARATOR = re.compile(r"\s*[-\u2013\u2014\u2212]\s*")
 _CLOCK_TIME = re.compile(r"(\d{1,2})[:.](\d{2})(?::(\d{2}))?")
@@ -46,7 +47,19 @@ WEEKDAY_NAMES: dict[int, str] = {
 
 
 class Lesson[T: str | None](BaseModel):
-    """A single lesson within a day."""
+    """
+    A lesson within a scheduled day.
+
+    Attributes:
+        time: Time range as returned by the API.
+        lesson_type: Original code, including empty and unknown values.
+        subject: Subject title, including any retake prefix from the API.
+        building: Building label, if provided.
+        auditorium: Original room label or online link markup, if provided.
+        groups: Group titles associated with the lesson.
+        tutors: Teacher names associated with the lesson.
+
+    """
 
     time: str
     lesson_type: str
@@ -59,29 +72,34 @@ class Lesson[T: str | None](BaseModel):
     @model_validator(mode="before")
     @classmethod
     def _from_list(cls, data: object) -> object:
-        if not isinstance(data, (list, tuple)):
-            return data
-        if len(data) != 7:  # noqa: PLR2004
-            msg = f"Expected a 7-item lesson list, got: {data!r}"
-            raise ValueError(msg)
-        return {
-            "time": data[0],
-            "lesson_type": data[1],
-            "subject": data[2],
-            "building": data[3],
-            "auditorium": data[4],
-            "groups": data[5],
-            "tutors": data[6],
-        }
+        """Convert the API's positional lesson record into named fields."""
+        return unpack_record(
+            data,
+            (
+                "time",
+                "lesson_type",
+                "subject",
+                "building",
+                "auditorium",
+                "groups",
+                "tutors",
+            ),
+        )
 
     @field_validator("building", "auditorium", mode="before")
     @classmethod
     def _empty_location(cls, value: object) -> object:
-        return value or None
+        """Normalize an empty building or auditorium string to None."""
+        return None if isinstance(value, str) and not value else value
 
     @property
     def lesson_type_name(self) -> str:
-        """Return the full lesson type name or the original unknown code."""
+        """
+        Return the Russian lesson type name or the original unknown code.
+
+        A retake prefix at the start of the subject takes precedence over the
+        raw lesson type when present.
+        """
         if _REEXAMINATION_PREFIX.match(self.subject):
             return _REEXAMINATION_NAME
         return LESSON_TYPE_NAMES.get(
@@ -91,32 +109,45 @@ class Lesson[T: str | None](BaseModel):
 
     @property
     def auditorium_name(self) -> str | None:
-        """Return the auditorium label as plain text."""
+        """Return the auditorium label as plain text, or None if absent."""
         label, _ = parse_auditorium(self.auditorium)
         return label
 
     @property
     def is_online(self) -> bool:
-        """Return whether the lesson is marked as online."""
+        """Return whether the lesson is marked online, even without a link."""
         return is_online_label(self.auditorium_name)
 
     @property
     def online_url(self) -> str | None:
-        """Return the HTTP(S) link for an online lesson when provided."""
+        """Return the online lesson's absolute HTTP(S) link, if supplied."""
         _, url = parse_auditorium(self.auditorium)
         return url
 
     @property
     def start_time(self) -> dt.time:
-        """Return the lesson's start time as a local time."""
+        """
+        Return the start time as a naive local time.
+
+        Raises:
+            ValueError: The original time field is not a valid range.
+
+        """
         return self._time_range()[0]
 
     @property
     def end_time(self) -> dt.time:
-        """Return the lesson's end time as a local time."""
+        """
+        Return the end time as a naive local time.
+
+        Raises:
+            ValueError: The original time field is not a valid range.
+
+        """
         return self._time_range()[1]
 
     def _time_range(self) -> tuple[dt.time, dt.time]:
+        """Parse both endpoints of the API's time range."""
         try:
             start, end = _TIME_SEPARATOR.split(self.time.strip(), maxsplit=1)
             return _parse_clock_time(start), _parse_clock_time(end)
@@ -126,6 +157,7 @@ class Lesson[T: str | None](BaseModel):
 
 
 def _parse_clock_time(value: str) -> dt.time:
+    """Parse an hour and minute, with optional seconds."""
     match = _CLOCK_TIME.fullmatch(value)
     if match is None:
         msg = f"Invalid clock time: {value!r}"
@@ -135,7 +167,15 @@ def _parse_clock_time(value: str) -> dt.time:
 
 
 class Day[T: str | None](BaseModel):
-    """A single day within a study week."""
+    """
+    A single day within a study week.
+
+    Attributes:
+        date: Date string returned by CHSU.
+        weekday: Numeric weekday returned by CHSU.
+        lessons: Classes scheduled for this day.
+
+    """
 
     date: str
     weekday: int
@@ -144,16 +184,12 @@ class Day[T: str | None](BaseModel):
     @model_validator(mode="before")
     @classmethod
     def _from_list(cls, data: object) -> object:
-        if not isinstance(data, (list, tuple)):
-            return data
-        if len(data) != 3:  # noqa: PLR2004
-            msg = f"Expected a [date, weekday, lessons] triplet, got: {data!r}"
-            raise ValueError(msg)
-        return {"date": data[0], "weekday": data[1], "lessons": data[2]}
+        """Convert the API's positional day record into named fields."""
+        return unpack_record(data, ("date", "weekday", "lessons"))
 
     @property
     def calendar_date(self) -> dt.date:
-        """Return the date as a date object."""
+        """Return the schedule day as a calendar date."""
         return parse_date(self.date)
 
     @property
@@ -166,7 +202,14 @@ class Day[T: str | None](BaseModel):
 
 
 class Week[T: str | None](BaseModel):
-    """A study week — the top level of a schedule response."""
+    """
+    A study week in a timetable response.
+
+    Attributes:
+        number: Study week number reported by the university.
+        days: Days included in the requested date range for this week.
+
+    """
 
     number: int
     days: list[Day[T]]
@@ -174,12 +217,8 @@ class Week[T: str | None](BaseModel):
     @model_validator(mode="before")
     @classmethod
     def _from_list(cls, data: object) -> object:
-        if not isinstance(data, (list, tuple)):
-            return data
-        if len(data) != 2:  # noqa: PLR2004
-            msg = f"Expected a [number, days] pair, got: {data!r}"
-            raise ValueError(msg)
-        return {"number": data[0], "days": data[1]}
+        """Convert the API's positional week record into named fields."""
+        return unpack_record(data, ("number", "days"))
 
 
 type Schedule = list[Week[str | None]]

@@ -1,0 +1,401 @@
+# Russian docstrings rendered in the API reference, by fully qualified name.
+
+"chsu_schedule.client.client.CHSUSchedule" = '''
+Клиент для чтения публичного расписания и справочников ЧГУ.
+
+В автоматическом режиме методы выполняются синхронно в обычном коде и
+возвращают корутины внутри работающего цикла `asyncio`. В блоке `with` или
+`async with` запросы используют одну HTTP-сессию.
+'''
+
+"chsu_schedule.client.client.CHSUSchedule.__init__" = '''
+Задаёт параметры клиента и ограничения запросов.
+
+Args:
+    mode: `auto` по умолчанию, `sync` для блокирующих вызовов или
+        `async` для получения корутины до запуска цикла событий.
+    directory_ttl: Срок жизни кеша справочников в секундах.
+        При нуле справочники загружаются при каждом вызове.
+    timeout: Общий тайм-аут одной HTTP-попытки в секундах.
+    retry_count: Положительный лимит числа попыток, включая первую.
+    retry_delay: Базовая задержка между попытками в секундах.
+    base_url: Корневой URL API расписания.
+'''
+
+"chsu_schedule.client.client.CHSUSchedule.__enter__" = "Открывает общую HTTP-сессию для запросов в синхронном блоке."
+"chsu_schedule.client.client.CHSUSchedule.__exit__" = "Освобождает HTTP-сессию при выходе из синхронного блока."
+"chsu_schedule.client.client.CHSUSchedule.__aenter__" = "Открывает общую HTTP-сессию для запросов в асинхронном блоке."
+"chsu_schedule.client.client.CHSUSchedule.__aexit__" = "Освобождает HTTP-сессию при выходе из асинхронного блока."
+"chsu_schedule.client.client.CHSUSchedule.start" = "Открывает пул соединений до явного вызова `close()`."
+
+"chsu_schedule.client.client.CHSUSchedule.close" = '''
+Закрывает текущую HTTP-сессию и освобождает её соединения.
+
+Данные в кеше справочников доступны для последующих запросов.
+'''
+
+"chsu_schedule.client.client.CHSUSchedule.get_groups" = '''
+Возвращает справочник учебных групп.
+
+Args:
+    refresh: Принудительно обновить справочник, даже если кеш ещё действителен.
+'''
+
+"chsu_schedule.client.client.CHSUSchedule.get_teachers" = '''
+Возвращает справочник преподавателей.
+
+Args:
+    refresh: Принудительно обновить справочник, даже если кеш ещё действителен.
+'''
+
+"chsu_schedule.client.client.CHSUSchedule.get_buildings" = '''
+Возвращает справочник корпусов с аудиториями в каждом корпусе.
+
+Args:
+    refresh: Принудительно обновить справочник, даже если кеш ещё действителен.
+'''
+
+"chsu_schedule.client.client.CHSUSchedule.get_auditoriums" = '''
+Возвращает единый список аудиторий из справочника корпусов.
+
+Args:
+    building: Необязательный ID корпуса или его полное название.
+    refresh: Принудительно обновить справочник, даже если кеш ещё действителен.
+'''
+
+"chsu_schedule.client.client.CHSUSchedule.search_groups" = '''
+Ищет группы по части названия без учёта регистра и лишних пробелов.
+
+Args:
+    query: Часть названия группы. Пустая строка возвращает все группы.
+'''
+
+"chsu_schedule.client.client.CHSUSchedule.search_teachers" = '''
+Ищет преподавателей по части имени без учёта регистра и лишних пробелов.
+
+Args:
+    query: Часть имени преподавателя. Пустая строка возвращает всех преподавателей.
+'''
+
+"chsu_schedule.client.client.CHSUSchedule.search_auditoriums" = '''
+Ищет аудитории по части названия без учёта регистра и лишних пробелов.
+
+Args:
+    query: Часть названия аудитории. Пустая строка возвращает все подходящие аудитории.
+    building: Необязательный ID корпуса или его полное название.
+'''
+
+"chsu_schedule.client.client.CHSUSchedule.get_group_schedule" = '''
+Загружает расписание группы за период, включая обе даты.
+
+Args:
+    group_id: ID из справочника групп.
+    date_from: Первая дата в виде объекта даты или строки.
+    date_to: Последняя дата в виде объекта даты или строки.
+
+Returns:
+    Учебные недели в запрошенном периоде.
+
+Raises:
+    ValueError: Одна из дат некорректна или начало периода позже его конца.
+'''
+
+"chsu_schedule.client.client.CHSUSchedule.get_teacher_schedule" = '''
+Загружает расписание преподавателя за период, включая обе даты.
+
+Args:
+    teacher_id: ID из справочника преподавателей.
+    date_from: Первая дата в виде объекта даты или строки.
+    date_to: Последняя дата в виде объекта даты или строки.
+
+Returns:
+    Учебные недели в запрошенном периоде.
+
+Raises:
+    ValueError: Одна из дат некорректна или начало периода позже его конца.
+'''
+
+"chsu_schedule.client.client.CHSUSchedule.get_auditorium_schedule" = '''
+Загружает расписание аудитории за период, включая обе даты.
+
+Args:
+    auditorium_id: ID из справочника аудиторий.
+    date_from: Первая дата в виде объекта даты или строки.
+    date_to: Последняя дата в виде объекта даты или строки.
+
+Returns:
+    Учебные недели в запрошенном периоде.
+
+Raises:
+    ValueError: Одна из дат некорректна или начало периода позже его конца.
+'''
+
+"chsu_schedule.client.client.CHSUSchedule.get_group_schedule_for_day" = '''
+Загружает расписание группы на один день.
+
+Args:
+    group_id: ID из справочника групп.
+    day: Дата запроса. По умолчанию текущая дата по московскому времени.
+'''
+
+"chsu_schedule.client.client.CHSUSchedule.get_teacher_schedule_for_day" = '''
+Загружает расписание преподавателя на один день.
+
+Args:
+    teacher_id: ID из справочника преподавателей.
+    day: Дата запроса. По умолчанию текущая дата по московскому времени.
+'''
+
+"chsu_schedule.client.client.CHSUSchedule.get_auditorium_schedule_for_day" = '''
+Загружает расписание аудитории на один день.
+
+Args:
+    auditorium_id: ID из справочника аудиторий.
+    day: Дата запроса. По умолчанию текущая дата по московскому времени.
+'''
+
+"chsu_schedule.client.client.CHSUSchedule.get_group_schedule_for_week" = '''
+Загружает расписание группы с понедельника по воскресенье.
+
+Args:
+    group_id: ID из справочника групп.
+    day: Любая дата нужной недели. По умолчанию текущая дата по московскому времени.
+'''
+
+"chsu_schedule.client.client.CHSUSchedule.get_teacher_schedule_for_week" = '''
+Загружает расписание преподавателя с понедельника по воскресенье.
+
+Args:
+    teacher_id: ID из справочника преподавателей.
+    day: Любая дата нужной недели. По умолчанию текущая дата по московскому времени.
+'''
+
+"chsu_schedule.client.client.CHSUSchedule.get_auditorium_schedule_for_week" = '''
+Загружает расписание аудитории с понедельника по воскресенье.
+
+Args:
+    auditorium_id: ID из справочника аудиторий.
+    day: Любая дата нужной недели. По умолчанию текущая дата по московскому времени.
+'''
+
+"chsu_schedule.client.client.CHSUSchedule.get_group_schedule_by_title" = '''
+Находит группу по названию и загружает её расписание.
+
+Args:
+    group_title: Полное название без учёта регистра и лишних пробелов.
+    date_from: Первая дата периода включительно.
+    date_to: Последняя дата периода включительно.
+
+Raises:
+    EntityNotFoundError: Группа с таким названием не найдена.
+    AmbiguousEntityError: Названию соответствуют несколько групп.
+    ValueError: Одна из дат некорректна или начало периода позже его конца.
+'''
+
+"chsu_schedule.client.client.CHSUSchedule.get_teacher_schedule_by_name" = '''
+Находит преподавателя по полному имени и загружает его расписание.
+
+Args:
+    teacher_name: Полное имя без учёта регистра и лишних пробелов.
+    date_from: Первая дата периода включительно.
+    date_to: Последняя дата периода включительно.
+
+Raises:
+    EntityNotFoundError: Преподаватель с таким именем не найден.
+    AmbiguousEntityError: Имени соответствуют несколько преподавателей.
+    ValueError: Одна из дат некорректна или начало периода позже его конца.
+'''
+
+"chsu_schedule.client.client.CHSUSchedule.get_auditorium_schedule_by_title" = '''
+Находит аудиторию по названию и загружает её расписание.
+
+Args:
+    auditorium_title: Название аудитории без учёта регистра и лишних пробелов.
+    date_from: Первая дата периода включительно.
+    date_to: Последняя дата периода включительно.
+    building: Необязательный ID корпуса или его полное название для уточнения поиска.
+
+Raises:
+    EntityNotFoundError: Аудитория не найдена.
+    AmbiguousEntityError: Запросу соответствуют несколько аудиторий.
+    ValueError: Одна из дат некорректна или начало периода позже его конца.
+'''
+
+"chsu_schedule.client.session.Session" = '''
+HTTP-сессия на базе aiohttp для запросов к API расписания.
+
+Асинхронный контекстный менеджер сохраняет пул соединений на время
+нескольких запросов. При ручном управлении используйте `start()` и `close()`.
+Работайте с открытой сессией в том же цикле событий, в котором её открыли.
+'''
+
+"chsu_schedule.client.session.Session.__init__" = '''
+Задаёт параметры HTTP и проверяет ограничения запросов.
+
+Args:
+    user_agent: Значение заголовка User-Agent.
+    retry_delay: Базовая задержка между попытками в секундах.
+    retry_count: Положительный лимит числа попыток, включая первую.
+    timeout: Общий тайм-аут одной HTTP-попытки в секундах.
+'''
+
+"chsu_schedule.client.session.Session.__aenter__" = "Открывает или переиспользует HTTP-сессию для асинхронного блока."
+"chsu_schedule.client.session.Session.__aexit__" = "Закрывает сессию после последнего блока, если она была открыта контекстным менеджером."
+"chsu_schedule.client.session.Session.start" = "Открывает сессию до явного вызова `close()`."
+"chsu_schedule.client.session.Session.is_open" = "Показывает, открыта ли HTTP-сессия."
+
+"chsu_schedule.client.session.Session.session" = '''
+Возвращает сессию aiohttp.
+
+Raises:
+    RuntimeError: Сессия закрыта или ещё не открывалась.
+'''
+
+"chsu_schedule.client.session.Session.request" = '''
+Загружает JSON с учётом заданного лимита попыток.
+
+Args:
+    url: Абсолютный URL эндпоинта.
+    retry_not_found: Считать HTTP 404 временной ошибкой. Эндпоинт
+        расписания может вернуть HTTP 404 при первом запросе.
+
+Returns:
+    Декодированные данные JSON.
+
+Raises:
+    RuntimeError: Сессия закрыта или принадлежит другому циклу событий.
+    ChsuRequestError: Запрос завершился ошибкой HTTP или соединения.
+    ChsuAPIError: API сообщил об ошибке, в том числе после исчерпания попыток
+        при ответе `{"error":"retry"}`.
+    ChsuResponseError: В успешном ответе пришёл некорректный JSON.
+    ChsuAntiBotError: Проверка ЧГУ блокирует запрос.
+'''
+
+"chsu_schedule.client.session.Session.close" = "Закрывает текущую сессию и освобождает её соединения."
+
+"chsu_schedule.exceptions.ChsuScheduleError" = "Базовый класс исключений библиотеки."
+"chsu_schedule.exceptions.ChsuRequestError" = "Ошибка HTTP или соединения, включая превышение времени ожидания."
+
+"chsu_schedule.exceptions.ChsuHTTPError" = '''
+ЧГУ вернул код HTTP, означающий ошибку запроса.
+
+Attributes:
+    status: Код ответа HTTP от ЧГУ.
+    url: URL запрошенного эндпоинта.
+    retry_after: Задержка в секундах, которую указал сервер, если она известна.
+'''
+
+"chsu_schedule.exceptions.ChsuHTTPError.__init__" = "Запоминает код HTTP, URL запроса и необязательную задержку перед повтором."
+
+"chsu_schedule.exceptions.ChsuAPIError" = '''
+Ответ JSON содержит ошибку API.
+
+Attributes:
+    error: Исходное значение поля `error` в ответе.
+'''
+
+"chsu_schedule.exceptions.ChsuAPIError.__init__" = "Запоминает значение ошибки API для вызывающего кода."
+"chsu_schedule.exceptions.ChsuResponseError" = "Ответ содержит некорректный JSON или данные неожиданной структуры."
+"chsu_schedule.exceptions.ChsuAntiBotError" = "Проверка ЧГУ блокирует запрос."
+"chsu_schedule.exceptions.EntityNotFoundError" = "Точный поиск не нашёл запись в справочнике."
+
+"chsu_schedule.exceptions.AmbiguousEntityError" = '''
+Точный поиск нашёл несколько записей.
+
+Attributes:
+    matches: Кандидаты, соответствующие запрошенному имени или названию.
+'''
+
+"chsu_schedule.exceptions.AmbiguousEntityError.__init__" = "Запоминает кандидатов и указывает, что искали, в сообщении об ошибке."
+
+"chsu_schedule.types.auditorium.Auditorium" = '''
+Аудитория в справочнике университета.
+
+Attributes:
+    id: ID для запросов расписания.
+    title: Отображаемое название или номер аудитории.
+    building_id: ID корпуса, если он известен.
+'''
+
+"chsu_schedule.types.auditorium.Building" = '''
+Корпус университета с его аудиториями.
+
+Attributes:
+    id: ID корпуса для фильтрации аудиторий.
+    name: Название корпуса в том виде, в каком его передаёт ЧГУ.
+    auditoriums: Аудитории этого корпуса.
+'''
+
+"chsu_schedule.types.group.Group" = '''
+Учебная группа в справочнике университета.
+
+Attributes:
+    id: ID для запросов расписания.
+    title: Название группы в том виде, в каком его показывает университет.
+'''
+
+"chsu_schedule.types.schedule.Lesson" = '''
+Занятие в расписании одного дня.
+
+Attributes:
+    time: Интервал времени в том виде, в каком его возвращает API.
+    lesson_type: Исходный код типа занятия, включая пустые и неизвестные значения.
+    subject: Название дисциплины с префиксом переэкзаменовки, если API его передал.
+    building: Подпись корпуса, если она указана.
+    auditorium: Исходная подпись аудитории или HTML-ссылка на онлайн-занятие, если она указана.
+    groups: Названия групп, у которых проходит занятие.
+    tutors: Имена преподавателей, ведущих занятие.
+'''
+
+"chsu_schedule.types.schedule.Lesson.lesson_type_name" = '''
+Возвращает русское название типа занятия или исходный неизвестный код.
+
+Префикс переэкзаменовки в начале названия дисциплины имеет приоритет
+над исходным кодом типа занятия.
+'''
+
+"chsu_schedule.types.schedule.Lesson.auditorium_name" = "Возвращает подпись аудитории без HTML или `None`, если она отсутствует."
+"chsu_schedule.types.schedule.Lesson.is_online" = "Показывает, отмечено ли занятие как онлайн, независимо от наличия ссылки."
+"chsu_schedule.types.schedule.Lesson.online_url" = "Возвращает абсолютную ссылку HTTP(S) на онлайн-занятие, если она указана."
+
+"chsu_schedule.types.schedule.Lesson.start_time" = '''
+Возвращает местное время начала занятия без часового пояса.
+
+Raises:
+    ValueError: Исходное поле времени не содержит корректного интервала.
+'''
+
+"chsu_schedule.types.schedule.Lesson.end_time" = '''
+Возвращает местное время окончания занятия без часового пояса.
+
+Raises:
+    ValueError: Исходное поле времени не содержит корректного интервала.
+'''
+
+"chsu_schedule.types.schedule.Day" = '''
+Один день учебной недели.
+
+Attributes:
+    date: Строка даты из ответа ЧГУ.
+    weekday: Номер дня недели из ответа ЧГУ.
+    lessons: Занятия на этот день.
+'''
+
+"chsu_schedule.types.schedule.Day.calendar_date" = "Возвращает календарную дату из расписания."
+"chsu_schedule.types.schedule.Day.weekday_name" = "Возвращает название дня недели по-русски."
+
+"chsu_schedule.types.schedule.Week" = '''
+Учебная неделя в ответе расписания.
+
+Attributes:
+    number: Номер учебной недели, который передаёт университет.
+    days: Дни этой недели, входящие в запрошенный период.
+'''
+
+"chsu_schedule.types.teacher.Teacher" = '''
+Преподаватель в справочнике университета.
+
+Attributes:
+    id: ID для запросов расписания.
+    name: Полное имя в том виде, в каком его показывает университет.
+'''
