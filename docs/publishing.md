@@ -31,11 +31,10 @@ Google-style section names such as `Args`, `Returns`, `Raises`, and `Attributes`
 The red used for headings and primary controls comes from the university's
 published palette. [CHSU brand book, 2015](https://www.chsu.ru/upload/documents/universitet/simvolika/%D0%A7%D0%93%D0%A3%20%28Brandbook%29_06.2015.pdf#page=6)
 
-GitHub Pages serves both editions from the `chsu-schedule-docs` repository.
-To publish an update, build the site from the library checkout, replace the
-generated files in the publishing repository with the contents of `site/`,
-keep its `.nojekyll` file, and push to `main`.
-[Publishing repository](https://github.com/vovchic17/chsu-schedule-docs)
+Read the Docs builds both editions from this repository using
+`.readthedocs.yaml`. Push documentation changes to `main` to update the
+`latest` version. The Russian edition is available under `/ru/` within the
+published version.
 
 ## Local checks
 

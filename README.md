@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://vovchic17.github.io/chsu-schedule-docs/assets/chsu-schedule-logo.svg" width="200" height="200" alt="chsu_schedule logo">
+  <img src="https://chsu-schedule.readthedocs.io/en/latest/assets/chsu-schedule-logo.svg" width="200" height="200" alt="chsu_schedule logo">
 </p>
 
 <h1 align="center">chsu_schedule</h1>
@@ -52,8 +52,8 @@ Use `mode="async"` to get a coroutine even outside a running event loop, or
 `mode="sync"` to require synchronous calls.
 
 The guides cover schedule queries, caching, and the API reference.
-[English docs](https://vovchic17.github.io/chsu-schedule-docs/) ·
-[Русская документация](https://vovchic17.github.io/chsu-schedule-docs/ru/)
+[English docs](https://chsu-schedule.readthedocs.io/en/latest/) ·
+[Русская документация](https://chsu-schedule.readthedocs.io/en/latest/ru/)
 
 The project is distributed under the
 [MIT license](https://github.com/vovchic17/chsu_schedule/blob/main/LICENSE.txt).

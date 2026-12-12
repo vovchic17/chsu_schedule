@@ -1,7 +1,7 @@
 [project]
 site_name = "chsu_schedule"
 site_description = "Документация Python-клиента для расписания Череповецкого государственного университета"
-site_url = "https://vovchic17.github.io/chsu-schedule-docs/ru/"
+site_url = "https://chsu-schedule.readthedocs.io/en/latest/ru/"
 docs_dir = "docs/ru"
 site_dir = ".docs-build/ru"
 extra_css = ["../stylesheets/chsu.css"]

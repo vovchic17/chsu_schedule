@@ -1,7 +1,7 @@
 [project]
 site_name = "chsu_schedule"
 site_description = "Documentation for the Cherepovets State University timetable client for Python"
-site_url = "https://vovchic17.github.io/chsu-schedule-docs/"
+site_url = "https://chsu-schedule.readthedocs.io/en/latest/"
 docs_dir = "docs"
 site_dir = ".docs-build/en"
 exclude_docs = "/ru/"
