@@ -32,7 +32,7 @@ dynamic = ["version"]
 [project.urls]
 Homepage = "https://github.com/vovchic17/chsu_schedule"
 Repository = "https://github.com/vovchic17/chsu_schedule"
-Documentation = "https://github.com/vovchic17/chsu_schedule/tree/main/docs"
+Documentation = "https://vovchic17.github.io/chsu-schedule-docs/"
 Issues = "https://github.com/vovchic17/chsu_schedule/issues"
 Changelog = "https://github.com/vovchic17/chsu_schedule/blob/main/CHANGELOG.md"
 

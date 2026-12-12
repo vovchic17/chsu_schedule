@@ -30,13 +30,13 @@ uv run --no-project --python 3.13 --with-requirements requirements-docs.txt pyth
 Google (`Args`, `Returns`, `Raises`, `Attributes`).
 
 Красный цвет заголовков и основных кнопок взят из опубликованной палитры
-университета. Файл логотипа взят с учебного портала ЧГУ.
-[Брендбук ЧГУ, 2015](https://www.chsu.ru/upload/documents/universitet/simvolika/%D0%A7%D0%93%D0%A3%20%28Brandbook%29_06.2015.pdf#page=6) · [Учебный портал ЧГУ](https://sdo.chsu.ru/)
+университета. [Брендбук ЧГУ, 2015](https://www.chsu.ru/upload/documents/universitet/simvolika/%D0%A7%D0%93%D0%A3%20%28Brandbook%29_06.2015.pdf#page=6)
 
-Конфигурация `.readthedocs.yaml` публикует обе версии одним сайтом.
-Подключите репозиторий в панели Read the Docs. После первой сборки укажите
-адрес сайта в `project.urls.Documentation` и README.
-[Сборка Zensical на Read the Docs](https://docs.readthedocs.com/platform/latest/intro/zensical.html)
+GitHub Pages публикует обе версии из репозитория `chsu-schedule-docs`.
+Чтобы обновить сайт, соберите его в репозитории библиотеки и замените
+сгенерированные файлы в репозитории сайта содержимым папки `site/`.
+Сохраните файл `.nojekyll` и отправьте изменения в `main`.
+[Репозиторий сайта](https://github.com/vovchic17/chsu-schedule-docs)
 
 ## Локальные проверки
 

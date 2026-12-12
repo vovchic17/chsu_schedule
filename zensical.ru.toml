@@ -1,8 +1,7 @@
 [project]
 site_name = "chsu_schedule"
 site_description = "Документация Python-клиента для расписания Череповецкого государственного университета"
-repo_url = "https://github.com/vovchic17/chsu_schedule"
-repo_name = "vovchic17/chsu_schedule"
+site_url = "https://vovchic17.github.io/chsu-schedule-docs/ru/"
 docs_dir = "docs/ru"
 site_dir = ".docs-build/ru"
 extra_css = ["../stylesheets/chsu.css"]
@@ -25,9 +24,10 @@ alternate = true
 
 [project.theme]
 language = "ru"
-custom_dir = "overrides"
+custom_dir = "overrides/theme"
 font = false
-logo = "../assets/chsu-logo.png"
+logo = "../assets/chsu-schedule-logo.svg"
+favicon = "../assets/chsu-schedule-logo.svg"
 features = ["content.code.copy", "navigation.sections", "navigation.top"]
 
 [[project.theme.palette]]

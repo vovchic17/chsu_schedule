@@ -29,13 +29,13 @@ a docstring that appears in the API reference. Keep the parameter names and
 Google-style section names such as `Args`, `Returns`, `Raises`, and `Attributes`.
 
 The red used for headings and primary controls comes from the university's
-published palette. The logo file is the one used by the university's learning
-portal. [CHSU brand book, 2015](https://www.chsu.ru/upload/documents/universitet/simvolika/%D0%A7%D0%93%D0%A3%20%28Brandbook%29_06.2015.pdf#page=6) · [CHSU learning portal](https://sdo.chsu.ru/)
+published palette. [CHSU brand book, 2015](https://www.chsu.ru/upload/documents/universitet/simvolika/%D0%A7%D0%93%D0%A3%20%28Brandbook%29_06.2015.pdf#page=6)
 
-`.readthedocs.yaml` publishes both editions as one site. Connect the
-repository in the Read the Docs dashboard. After the first build, add the
-public URL to `project.urls.Documentation` and the README.
-[Deploying Zensical on Read the Docs](https://docs.readthedocs.com/platform/latest/intro/zensical.html)
+GitHub Pages serves both editions from the `chsu-schedule-docs` repository.
+To publish an update, build the site from the library checkout, replace the
+generated files in the publishing repository with the contents of `site/`,
+keep its `.nojekyll` file, and push to `main`.
+[Publishing repository](https://github.com/vovchic17/chsu-schedule-docs)
 
 ## Local checks
 

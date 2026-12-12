@@ -1,8 +1,7 @@
 [project]
 site_name = "chsu_schedule"
 site_description = "Documentation for the Cherepovets State University timetable client for Python"
-repo_url = "https://github.com/vovchic17/chsu_schedule"
-repo_name = "vovchic17/chsu_schedule"
+site_url = "https://vovchic17.github.io/chsu-schedule-docs/"
 docs_dir = "docs"
 site_dir = ".docs-build/en"
 exclude_docs = "/ru/"
@@ -26,9 +25,10 @@ alternate = true
 
 [project.theme]
 language = "en"
-custom_dir = "overrides"
+custom_dir = "overrides/theme"
 font = false
-logo = "assets/chsu-logo.png"
+logo = "assets/chsu-schedule-logo.svg"
+favicon = "assets/chsu-schedule-logo.svg"
 features = ["content.code.copy", "navigation.sections", "navigation.top"]
 
 [[project.theme.palette]]

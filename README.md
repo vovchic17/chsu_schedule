@@ -1,4 +1,8 @@
-# CHSU schedule client
+<p align="center">
+  <img src="https://vovchic17.github.io/chsu-schedule-docs/assets/chsu-schedule-logo.svg" width="200" height="200" alt="chsu_schedule logo">
+</p>
+
+<h1 align="center">chsu_schedule</h1>
 
 A sync and async Python client for the [CHSU schedule](https://www.chsu.ru/raspisanie/)
 with Pydantic models. Requires Python 3.13 or newer.
@@ -48,8 +52,8 @@ Use `mode="async"` to get a coroutine even outside a running event loop, or
 `mode="sync"` to require synchronous calls.
 
 The guides cover schedule queries, caching, and the API reference.
-[English docs](https://github.com/vovchic17/chsu_schedule/tree/main/docs) ·
-[Русская документация](https://github.com/vovchic17/chsu_schedule/tree/main/docs/ru)
+[English docs](https://vovchic17.github.io/chsu-schedule-docs/) ·
+[Русская документация](https://vovchic17.github.io/chsu-schedule-docs/ru/)
 
 The project is distributed under the
 [MIT license](https://github.com/vovchic17/chsu_schedule/blob/main/LICENSE.txt).
